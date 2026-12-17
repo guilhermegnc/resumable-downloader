@@ -1,17 +1,17 @@
 ﻿BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\src\Baixar.psm1') -Force
+    Import-Module (Join-Path $PSScriptRoot '..\src\Download.psm1') -Force
 }
 
 Describe 'Validação e sanitização de nomes' {
     It 'Aceita nomes simples e Unicode' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Test-BaixarFileName -Name 'arquivo.zip' | Should -BeTrue
             Test-BaixarFileName -Name 'Relatório final.pdf' | Should -BeTrue
         }
     }
 
     It 'Rejeita caminhos, caracteres inválidos e dispositivos reservados' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             $names = @(
                 '..\evil.txt',
                 '/tmp/evil.txt',
@@ -31,7 +31,7 @@ Describe 'Validação e sanitização de nomes' {
     }
 
     It 'Sanitiza nomes remotos sem permitir path traversal' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             ConvertTo-BaixarSafeFileName -Name '..\..\arquivo?.txt' | Should -Be 'arquivo_.txt'
             ConvertTo-BaixarSafeFileName -Name 'CON.txt' | Should -Be '_CON.txt'
             ConvertTo-BaixarSafeFileName -Name 'arquivo...   ' | Should -Be 'arquivo'
@@ -39,7 +39,7 @@ Describe 'Validação e sanitização de nomes' {
     }
 
     It 'Limita nomes longos preservando a extensão' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             $name = ConvertTo-BaixarSafeFileName -Name (('a' * 250) + '.bin')
             $name.Length | Should -Be 180
             $name.EndsWith('.bin') | Should -BeTrue
@@ -49,19 +49,19 @@ Describe 'Validação e sanitização de nomes' {
 
 Describe 'Descoberta de nome pela URL' {
     It 'Decodifica o formato Base64 compatível com o script original' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Get-BaixarNameFromUrl -Uri ([Uri]'https://example.com/files/YXJxdWl2by50eHQ') | Should -Be 'arquivo.txt'
         }
     }
 
     It 'Decodifica caracteres escapados na URL' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Get-BaixarNameFromUrl -Uri ([Uri]'https://example.com/files/relat%C3%B3rio%20final.pdf') | Should -Be 'relatório final.pdf'
         }
     }
 
     It 'Não inventa nome para a raiz' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Get-BaixarNameFromUrl -Uri ([Uri]'https://example.com/') | Should -BeNullOrEmpty
         }
     }
@@ -69,20 +69,20 @@ Describe 'Descoberta de nome pela URL' {
 
 Describe 'Retries e utilitários' {
     It 'Permite desativar o atraso' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Get-BaixarRetryDelay -Attempt 1 -BaseDelay 0 | Should -Be 0
         }
     }
 
     It 'Respeita Retry-After e limita esperas extremas' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Get-BaixarRetryDelay -Attempt 1 -BaseDelay 0 -RetryAfter 12 | Should -Be 12
             Get-BaixarRetryDelay -Attempt 1 -BaseDelay 0 -RetryAfter 999 | Should -Be 300
         }
     }
 
     It 'Aplica backoff dentro do intervalo esperado' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             $delay = Get-BaixarRetryDelay -Attempt 3 -BaseDelay 1
             $delay | Should -BeGreaterOrEqual 4
             $delay | Should -BeLessOrEqual 5
@@ -90,7 +90,7 @@ Describe 'Retries e utilitários' {
     }
 
     It 'Formata tamanhos e calcula hash estável da URL' {
-        InModuleScope Baixar {
+        InModuleScope Download {
             Format-BaixarSize -Bytes 0 | Should -Be '0 B'
             Format-BaixarSize -Bytes 1024 | Should -Match '1[,.]0 KB'
             $hash = Get-BaixarUrlHash -Url 'https://example.com/arquivo?token=secreto'

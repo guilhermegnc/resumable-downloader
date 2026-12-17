@@ -1,6 +1,6 @@
 ﻿BeforeAll {
     $ErrorActionPreference = 'Stop'
-    Import-Module (Join-Path $PSScriptRoot '..\src\Baixar.psm1') -Force
+    Import-Module (Join-Path $PSScriptRoot '..\src\Download.psm1') -Force
 
     $script:ServerRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("baixar-tests-" + [Guid]::NewGuid().ToString('N'))
     $null = [System.IO.Directory]::CreateDirectory($script:ServerRoot)

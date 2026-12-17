@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
 setlocal
-set "BAIXAR_SCRIPT=%~dp0baixar.ps1"
+set "BAIXAR_SCRIPT=%~dp0download.ps1"
 
 if not exist "%BAIXAR_SCRIPT%" (
-  echo Erro: baixar.ps1 nao foi encontrado ao lado deste launcher.
+  echo Erro: download.ps1 nao foi encontrado ao lado deste launcher.
   if "%~1"=="" if not defined BAIXAR_NO_PAUSE pause
   exit /b 1
 )

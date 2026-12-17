@@ -55,13 +55,13 @@
     Exibe esta ajuda detalhada.
 
 .EXAMPLE
-    .\baixar.ps1 -Url "https://example.com/arquivo.zip"
+    .\download.ps1 -Url "https://example.com/arquivo.zip"
 
 .EXAMPLE
-    .\baixar.ps1 "https://example.com/arquivo.zip" "backup.zip" "D:\Downloads"
+    .\download.ps1 "https://example.com/arquivo.zip" "backup.zip" "D:\Downloads"
 
 .EXAMPLE
-    .\baixar.ps1 -Url "https://example.com/arquivo.iso" -Sha256 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    .\download.ps1 -Url "https://example.com/arquivo.iso" -Sha256 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 .OUTPUTS
     Nenhum no launcher. A função Invoke-Baixar do módulo retorna um objeto com
@@ -96,7 +96,7 @@ if ($Help) {
 }
 
 try {
-    Import-Module (Join-Path $PSScriptRoot 'src\Baixar.psm1') -Force -ErrorAction Stop
+    Import-Module (Join-Path $PSScriptRoot 'src\Download.psm1') -Force -ErrorAction Stop
     $null = $PSBoundParameters.Remove('Help')
     $null = Invoke-Baixar @PSBoundParameters
     exit 0

@@ -1,6 +1,6 @@
 # Resumable Downloader
 
-Downloader de arquivos para Windows com **retomada segura**, retries limitados e uma CLI simples. A lógica roda em PowerShell; o `baixar.bat` mantém a facilidade de dar dois cliques ou chamar o programa pelo Prompt de Comando.
+Downloader de arquivos para Windows com **retomada segura**, retries limitados e uma CLI simples. A lógica roda em PowerShell; o `download.bat` mantém a facilidade de dar dois cliques ou chamar o programa pelo Prompt de Comando.
 
 ## Recursos
 
@@ -27,18 +27,18 @@ Downloader de arquivos para Windows com **retomada segura**, retries limitados e
 
 ### Dois cliques
 
-Execute `baixar.bat`, cole a URL e acompanhe o progresso. Por padrão, o arquivo vai para `%USERPROFILE%\Downloads`.
+Execute `download.bat`, cole a URL e acompanhe o progresso. Por padrão, o arquivo vai para `%USERPROFILE%\Downloads`.
 
 ### Prompt de Comando
 
 ```bat
-baixar.bat "https://example.com/arquivo.zip"
+download.bat "https://example.com/arquivo.zip"
 ```
 
 ### PowerShell
 
 ```powershell
-.\baixar.ps1 -Url "https://example.com/arquivo.zip"
+.\download.ps1 -Url "https://example.com/arquivo.zip"
 ```
 
 Se a política de execução do computador bloquear scripts locais, o launcher `.bat` usa `ExecutionPolicy Bypass` somente para aquele processo. Nenhuma configuração permanente é alterada.
@@ -48,7 +48,7 @@ Se a política de execução do computador bloquear scripts locais, o launcher `
 Escolher nome e pasta:
 
 ```powershell
-.\baixar.ps1 `
+.\download.ps1 `
   -Url "https://example.com/arquivo.zip" `
   -Nome "backup.zip" `
   -Destino "D:\Downloads"
@@ -57,7 +57,7 @@ Escolher nome e pasta:
 Validar integridade:
 
 ```powershell
-.\baixar.ps1 `
+.\download.ps1 `
   -Url "https://example.com/arquivo.iso" `
   -Sha256 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 ```
@@ -65,13 +65,13 @@ Validar integridade:
 Substituir um arquivo final existente:
 
 ```powershell
-.\baixar.ps1 -Url "https://example.com/arquivo.zip" -Forcar
+.\download.ps1 -Url "https://example.com/arquivo.zip" -Forcar
 ```
 
 Executar em automação, sem perguntas e com até três tentativas:
 
 ```powershell
-.\baixar.ps1 `
+.\download.ps1 `
   -Url "https://example.com/arquivo.zip" `
   -Destino ".\downloads" `
   -Tentativas 3 `
@@ -81,7 +81,7 @@ Executar em automação, sem perguntas e com até três tentativas:
 Exibir todos os parâmetros:
 
 ```powershell
-.\baixar.ps1 -Help
+.\download.ps1 -Help
 ```
 
 ## Parâmetros
@@ -155,10 +155,10 @@ Validação de sintaxe e PSScriptAnalyzer também rodam no GitHub Actions para W
 ```text
 resumable-downloader/
 ├── .github/workflows/ci.yml  # CI em Windows
-├── src/Baixar.psm1           # Núcleo do downloader
+├── src/Download.psm1           # Núcleo do downloader
 ├── tests/                    # Pester + servidor HTTP local
-├── baixar.ps1                # CLI e ajuda
-├── baixar.bat                # Launcher para Prompt/dois cliques
+├── download.ps1                # CLI e ajuda
+├── download.bat                # Launcher para Prompt/dois cliques
 └── README.md
 ```
 
