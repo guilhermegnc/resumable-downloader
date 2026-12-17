@@ -1,0 +1,17 @@
+# Ferramentas e resultados locais
+.test-output/
+TestResults/
+.zcode/
+
+# Downloads e arquivos temporários
+*.part
+*.part.json
+*.part.json.tmp
+*.part.json.bak
+*.bak
+*.tmp
+*.log
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini

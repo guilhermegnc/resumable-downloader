@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.shell }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe
+        shell: ${{ matrix.shell }}
+        run: |
+          $failed = $false
+          $files = Get-ChildItem -Path . -Recurse -Include *.ps1, *.psm1
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName,
+              [ref]$tokens,
+              [ref]$errors
+            )
+            if ($errors.Count) {
+              $failed = $true
+              $errors | ForEach-Object { Write-Error "$($file.FullName): $($_.Message)" }
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Executar Pester
+        shell: ${{ matrix.shell }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'Pester.zip'
+          $module = Join-Path $env:RUNNER_TEMP 'Pester'
+          Invoke-WebRequest -UseBasicParsing `
+            -Uri 'https://www.powershellgallery.com/api/v2/package/Pester/5.7.1' `
+            -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $module
+          Import-Module (Join-Path $module 'Pester.psd1') -Force
+          $result = Invoke-Pester -Path .\tests -Output Detailed -PassThru
+          if ($result.FailedCount -gt 0) { exit 1 }
+
+  lint:
+    name: PSScriptAnalyzer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Analisar código
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'PSScriptAnalyzer.zip'
+          $module = Join-Path $env:RUNNER_TEMP 'PSScriptAnalyzer'
+          Invoke-WebRequest -UseBasicParsing `
+            -Uri 'https://www.powershellgallery.com/api/v2/package/PSScriptAnalyzer/1.24.0' `
+            -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $module
+          Import-Module (Join-Path $module 'PSScriptAnalyzer.psd1') -Force
+          $findings = @(Invoke-ScriptAnalyzer -Path . -Recurse)
+          $findings | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize
+          if ($findings | Where-Object Severity -eq 'Error') { exit 1 }
